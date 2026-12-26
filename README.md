@@ -1,38 +1,92 @@
 # AETHRON — Local Core
 
-A local AI workspace with a branded web interface, local HTTP API, conversation history and lightweight retrieval memory.
+AETHRON is a locally operated AI workspace with a branded web interface, a local HTTP API, conversation history and lightweight retrieval memory. The application layer and runtime configuration are versioned here; model weights are downloaded separately during setup and are never committed to Git.
 
 ## 8 GB constrained profile
 
-This release is configured for an 8 GB host using memory-mapped model weights, a 512-token context, batch size 64, micro-batch size 32, one inference slot, four CPU threads by default and a 384-token response cap. On Windows 11, the supplied WSL2 profile uses a 6 GB memory cap plus 12 GB swap. Native Linux users can configure 12 GB SSD-backed swap with `sudo ./scripts/enable_swap.sh`.
+The default runtime is tuned for an 8 GB host:
+- Memory-mapped model weights (no explicit memory locking).
+- 512-token context.
+- Prompt batch 64 and micro-batch 32.
+- One parallel request.
+- Four CPU threads by default.
+- 384-token default response cap.
 
-This is a best-effort low-memory configuration, not a speed guarantee. Swap is disk-backed and can make inference very slow. Close other applications and use an SSD. Hardware performance must be verified on the target machine.
+The weight file is 6.16 GB (about 5.74 GiB). On Windows 11, use the WSL2 configuration helper, which caps WSL at 6 GB RAM and configures 12 GB swap. On native Linux, you can enable 12 GB swap with `sudo ./scripts/enable_swap.sh`. Keep at least 20 GB free on an SSD and close other applications.
 
-## Get the source package
+**Performance honesty:** this is a best-effort constrained configuration, not a speed guarantee. Swap is much slower than RAM. Depending on the CPU, storage, operating system and background memory use, model startup or generation may be slow or fail. The end-to-end smoke test must pass on the target computer.
 
-The complete tested source tree is packaged in `source/` as base64 parts because the connected repository writer supports text-file commits. Reassemble and extract it with:
+## Requirements
 
-```bash
-python scripts/unpack_source.py
-```
+- 64-bit Ubuntu Linux or Windows 11 with WSL2 Ubuntu.
+- 8 GB RAM minimum target; an SSD is strongly preferred.
+- At least 20 GB free disk space.
+- Internet for the one-time 6.16 GB model download and runtime source checkout.
+- CMake, C++ compiler, Git and Python 3.10+.
 
-Then follow the extracted project's `README.md`. Model weights are downloaded separately during setup and are not stored in this repository.
-
-## Install
+## Install — Ubuntu / native Linux
 
 ```bash
 sudo apt update
 sudo apt install -y git cmake build-essential python3 python3-venv python3-pip curl
-chmod +x scripts/unpack_source.py
-python scripts/unpack_source.py
+git clone https://github.com/nxwalker8/aethron-local-core.git
+cd aethron-local-core
+chmod +x scripts/setup_linux.sh scripts/enable_swap.sh start_aethron.sh
+./scripts/setup_linux.sh
+# Optional, recommended on a native 8 GB Linux system with no swap:
+sudo ./scripts/enable_swap.sh
+./start_aethron.sh
 ```
 
-For Windows 11, install WSL2 Ubuntu first. After extracting the package, run `scripts/configure_wsl_8gb.ps1` from Windows PowerShell and execute `wsl --shutdown` before opening Ubuntu again.
+Open http://127.0.0.1:5000 for documentation and http://127.0.0.1:5000/app for chat.
 
-## Important model and licence information
+## Install — Windows 11 / WSL2
 
-AETHRON's application layer and user experience are maintained as AETHRON. The model weights and patched inference runtime are third-party components. Required provenance and licence notices are included in the extracted source package. The repository does not claim that third-party foundation weights were independently trained by AETHRON.
+1. In Administrator PowerShell: `wsl --install -d Ubuntu`.
+2. Clone this repository inside Ubuntu's Linux home directory, not under `/mnt/c`.
+3. From Windows PowerShell in the repository directory, run `powershell -ExecutionPolicy Bypass -File scripts/configure_wsl_8gb.ps1`.
+4. Run `wsl --shutdown`, reopen Ubuntu, then run the Linux installation steps above.
 
-## Status
+The WSL helper backs up an existing `.wslconfig` before writing a 6 GB WSL memory cap, 12 GB swap and 4 processor limit. Windows itself may become memory-constrained while inference is active; close other applications.
 
-The application test suite contains nine passing tests. These tests mock model inference; they do not prove that the 6.16 GB model will load or run at a useful speed on every 8 GB computer. Run the supplied end-to-end smoke test after installation.
+## Configuration
+
+| Variable | Default | Purpose |
+|---|---:|---|
+| `AETHRON_CTX_SIZE` | `512` | Context tokens |
+| `AETHRON_BATCH_SIZE` | `64` | Prompt batch |
+| `AETHRON_UBATCH_SIZE` | `32` | Micro-batch |
+| `AETHRON_THREADS` | `4` | CPU threads |
+| `AETHRON_MAX_TOKENS` | `384` | Response token cap |
+| `AETHRON_INFERENCE_URL` | `http://127.0.0.1:8080` | Local inference endpoint |
+| `AETHRON_DB_PATH` | `data/aethron.sqlite3` | Local database |
+
+## API
+
+- `GET /health` — application health.
+- `GET /api/status` — inference connectivity and local counts.
+- `POST /api/chat` — JSON body `{"prompt":"Hello AETHRON"}`.
+- `GET /api/history` — recent local conversations.
+- `POST /api/feedback` — JSON body `{"id":"…","rating":1}` or `-1`.
+
+Positive feedback adds an interaction to lexical retrieval memory. It does not train or modify model weights.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/smoke_test.py
+```
+
+Unit tests mock inference. The smoke test requires the real model server to be running and exercises a complete local request.
+
+## Third-party notices
+
+AETHRON's interface and application layer are maintained as AETHRON. The model weights and patched inference runtime are third-party components. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The project does not claim that third-party foundation weights were independently trained by AETHRON. Required attribution and licence notices are retained.
+
+## Security and limitations
+
+- Services bind to localhost by default; do not expose them publicly without authentication, TLS, rate limiting and a security review.
+- Conversation history and retrieval memory are stored locally in SQLite.
+- Memory is lexical retrieval, not neural memory.
+- Tool execution, arbitrary code execution, web browsing, voice, cloud sync and public multi-user accounts are not included in this local-core release.
