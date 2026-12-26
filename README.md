@@ -1,6 +1,6 @@
 # AETHRON — Local Core
 
-AETHRON is a locally operated AI workspace with a branded web interface, a local HTTP API, conversation history and lightweight retrieval memory. The application layer and runtime configuration are versioned here; model weights are downloaded separately during setup and are never committed to Git.
+AETHRON is a locally operated AI workspace with a branded web interface, a local HTTP API, conversation history and lightweight retrieval memory. The application layer and runtime configuration are versioned here; model weights are downloaded separately during setup and are never committed to Git.\n\n**Documentation website:** https://aethron-local-core-docs-nxwalker8-6483.vercel.app
 
 ## 8 GB constrained profile
 
