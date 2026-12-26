@@ -27,7 +27,7 @@ if not (root / "models" / "aethron.gguf").is_file():
 for filename in files:
     downloaded = hf_hub_download(repo_id="LoyalAI/loyal-6gb", filename=filename, local_dir=assets)
     if filename == "loyal-6gb.gguf":
-        shutil.copy2(downloaded, root / "models" / "aethron.gguf")
+        shutil.move(downloaded, root / "models" / "aethron.gguf")
 PY
 PATCH="$ROOT/vendor/upstream-assets/runtime/llama-cpp-explicit-post.patch"
 COMMIT_FILE="$ROOT/vendor/upstream-assets/runtime/llama-cpp-base-commit.txt"
