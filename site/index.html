@@ -17,7 +17,13 @@ chmod +x scripts/setup_linux.sh scripts/enable_swap.sh start_aethron.sh
 sudo ./scripts/enable_swap.sh
 ./start_aethron.sh</pre><h3>Windows 11 / WSL2</h3><pre class="code">wsl --install -d Ubuntu\n# After cloning the repository, run the WSL configuration helper in PowerShell:\npowershell -ExecutionPolicy Bypass -File scripts/configure_wsl_8gb.ps1\nwsl --shutdown
 # In Windows PowerShell, after cloning/downloading the repo:
-powershell -ExecutionPolicy Bypass -File scripts/configure_wsl_8gb.ps1
+@'
+[wsl2]
+memory=6GB
+swap=12GB
+processors=4
+localhostForwarding=true
+'@ | Set-Content "$env:USERPROFILE\.wslconfig" -Encoding ascii
 wsl --shutdown</pre><p class="muted">Open Ubuntu, clone the repository inside the Linux home directory, unpack the source and follow the Linux setup. The WSL profile sets a 6 GB memory limit and 12 GB swap; close other Windows applications before launching.</p><p>Open <b>http://127.0.0.1:5000</b> after startup. The local chat interface is at <b>http://127.0.0.1:5000/app</b>.</p></section>
 <section class="section" id="api"><div class="tag">04 / LOCAL API</div><h2>Simple local endpoints.</h2><div class="grid"><div class="card"><b>GET /health</b><p class="muted">Application health check.</p></div><div class="card"><b>GET /api/status</b><p class="muted">Inference connectivity and local counts.</p></div><div class="card"><b>POST /api/chat</b><p class="muted">Send JSON with a prompt field.</p></div></div><pre class="code">curl -X POST http://127.0.0.1:5000/api/chat \
   -H "Content-Type: application/json" \
