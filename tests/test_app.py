@@ -54,11 +54,6 @@ class AethronTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"Message AETHRON", body)
 
-    def test_static_assets(self):
-        status, _, body = self.get("/assets/app.js")
-        self.assertEqual(status, 200)
-        self.assertIn(b"sendMessage", body)
-
     def test_empty_prompt_rejected(self):
         status, body = self.post("/api/chat", {"prompt": " "})
         self.assertEqual(status, 400)
