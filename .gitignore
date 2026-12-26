@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.db
+*.log
+*.pid
+models/*
+!models/.gitkeep
+vendor/*
+!vendor/.gitkeep
+data/*
+!data/.gitkeep
+.env
