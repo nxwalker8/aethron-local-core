@@ -1,0 +1,2 @@
+# The AETHRON application backend uses Python standard-library modules only.
+# The setup script installs huggingface_hub for the initial model download.
