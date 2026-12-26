@@ -1,0 +1,24 @@
+name: AETHRON source validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Reassemble complete source
+        run: python scripts/unpack_source.py --destination .aethron-source
+      - name: Run backend tests
+        working-directory: .aethron-source
+        run: python -m unittest discover -s tests -v
+      - name: Validate shell scripts
+        working-directory: .aethron-source
+        run: bash -n scripts/setup_linux.sh scripts/enable_swap.sh start_aethron.sh
+      - name: Validate archive and required files
+        run: test -s .aethron-source/site/index.html && test -s .aethron-source/THIRD_PARTY_NOTICES.md
