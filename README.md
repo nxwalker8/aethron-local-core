@@ -44,8 +44,19 @@ Open http://127.0.0.1:5000 for documentation and http://127.0.0.1:5000/app for c
 
 1. In Administrator PowerShell: `wsl --install -d Ubuntu`.
 2. Clone this repository inside Ubuntu's Linux home directory, not under `/mnt/c`.
-3. From Windows PowerShell in the repository directory, run `powershell -ExecutionPolicy Bypass -File scripts/configure_wsl_8gb.ps1`.
-4. Run `wsl --shutdown`, reopen Ubuntu, then run the Linux installation steps above.
+3. In Windows PowerShell, write the WSL2 resource profile to your Windows user profile:
+
+   ```powershell
+   @'
+   [wsl2]
+   memory=6GB
+   swap=12GB
+   processors=4
+   localhostForwarding=true
+   '@ | Set-Content "$env:USERPROFILE\.wslconfig" -Encoding ascii
+   wsl --shutdown
+   ```
+4. Reopen Ubuntu, then run the Linux installation steps above. The optional `scripts/configure_wsl_8gb.ps1` helper performs the same configuration and backs up an existing file.
 
 The WSL helper backs up an existing `.wslconfig` before writing a 6 GB WSL memory cap, 12 GB swap and 4 processor limit. Windows itself may become memory-constrained while inference is active; close other applications.
 
